@@ -2,7 +2,6 @@
 
 **Developer:** Arnav Sanjeev Prakash  
 **Registration Number:** 26BIT0025  
-**Domain:** Web Development
 
 ## Description
 StudyFlow is a student productivity web application for organizing assignments, tracking submission deadlines, and monitoring task completion. Students can add tasks with subjects, due dates, and priority levels, mark tasks as completed, and delete tasks they no longer need.
