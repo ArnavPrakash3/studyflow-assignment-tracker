@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyFlow — Assignment Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">S</span><span>StudyFlow</span></a>
+      <span class="tagline">Make deadlines feel manageable.</span>
+    </header>
+
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">YOUR PERSONAL STUDY SPACE</p>
+        <h1>Stay on top of<br><span>every assignment.</span></h1>
+        <p class="subtext">Plan your work, keep track of deadlines, and celebrate your progress.</p>
+      </div>
+      <div class="date-card"><span>TODAY</span><strong>{{ today }}</strong><small>One task at a time.</small></div>
+    </section>
+
+    <section class="stats">
+      <article class="stat"><span>Total tasks</span><strong>{{ total }}</strong><small>All your assignments</small></article>
+      <article class="stat"><span>Pending</span><strong>{{ pending }}</strong><small>Still to be completed</small></article>
+      <article class="stat"><span>Completed</span><strong>{{ completed }}</strong><small>Great work!</small></article>
+      <article class="stat overdue"><span>Overdue</span><strong>{{ overdue }}</strong><small>Past their deadline</small></article>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for category, message in messages %}
+        <div class="notice {{ category }}">{{ message }}</div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+
+    <section class="content-grid">
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">GET ORGANIZED</p><h2>Add a task</h2></div><span class="plus">＋</span></div>
+        <form action="{{ url_for('add_task') }}" method="POST" class="task-form">
+          <label for="title">Assignment / task name</label>
+          <input id="title" name="title" placeholder="e.g. Complete Python lab record" maxlength="100" required>
+          <label for="subject">Subject</label>
+          <input id="subject" name="subject" placeholder="e.g. Programming in Python">
+          <div class="form-row">
+            <div><label for="due_date">Deadline</label><input id="due_date" type="date" name="due_date" min="{{ today }}" required></div>
+            <div><label for="priority">Priority</label>
+              <select id="priority" name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select>
+            </div>
+          </div>
+          <button class="primary-btn" type="submit">＋ Add assignment</button>
+        </form>
+      </section>
+
+      <section class="panel task-panel">
+        <div class="panel-heading"><div><p class="eyebrow">YOUR WORKLOAD</p><h2>My assignments</h2></div><span class="task-count">{{ total }} tasks</span></div>
+        {% if tasks %}
+          <div class="task-list">
+          {% for task in tasks %}
+            <article class="task {% if task.completed %}is-done{% endif %}">
+              <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="POST">
+                <button class="check-btn" aria-label="Toggle completion" title="Mark complete/incomplete">{% if task.completed %}✓{% endif %}</button>
+              </form>
+              <div class="task-info">
+                <h3>{{ task.title }}</h3>
+                <p>{{ task.subject }} <span>·</span> Due {{ task.due_date }}</p>
+              </div>
+              <span class="priority {{ task.priority|lower }}">{{ task.priority }}</span>
+              <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST" onsubmit="return confirm('Delete this task?')">
+                <button class="delete-btn" aria-label="Delete task" title="Delete">×</button>
+              </form>
+            </article>
+          {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty"><div class="empty-icon">✦</div><h3>No assignments yet</h3><p>Add your first task using the form. You’ve got this!</p></div>
+        {% endif %}
+      </section>
+    </section>
+    <footer>Built for students, one deadline at a time. <span>StudyFlow · 2026</span></footer>
+  </main>
+</body>
+</html>
